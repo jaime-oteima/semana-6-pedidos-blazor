@@ -1,0 +1,90 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>Nuevo pedido</PageTitle>
+
+<div class="shell">
+    <header class="site-header">
+        <div class="brand"><span class="mark" aria-hidden="true">P</span></div>
+        <span class="tag">Programación III</span>
+    </header>
+
+    <div class="workspace">
+        <main>
+            <div class="intro">
+                <h1>Registra un pedido</h1>
+            </div>
+
+            @if (etapa == Etapa.Captura)
+            {
+                <section class="card" aria-labelledby="titulo-captura">
+                    <h2 id="titulo-captura">Nuevo pedido</h2>
+                    <p class="muted">Completa los tres datos para registrar el pedido</p>
+                    <EditForm Model="formulario" OnValidSubmit="ConfirmarPedido" FormName="nuevo-pedido">
+                        <DataAnnotationsValidator />
+                        <div class="fields">
+                            <div class="field">
+                                <label for="plato">Plato</label>
+                                <InputText id="plato" @bind-Value="formulario.Plato" />
+                                <ValidationMessage For="@(() => formulario.Plato)" />
+                            </div>
+                            <div class="field">
+                                <label for="bebida">Bebida</label>
+                                <InputSelect id="bebida" @bind-Value="formulario.Bebida">
+                                    <option value="">Selecciona una bebida</option>
+                                    <option value="Agua">Agua</option>
+                                    <option value="Jugo">Jugo</option>
+                                    <option value="Té">Té</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => formulario.Bebida)" />
+                            </div>
+                            <div class="field">
+                                <label for="cantidad">Cantidad</label>
+                                <InputNumber id="cantidad" min="1" max="20" @bind-Value="formulario.Cantidad" />
+                                <ValidationMessage For="@(() => formulario.Cantidad)" />
+                            </div>
+                        </div>
+                        <div class="actions"><button class="primary" type="submit">Registrar pedido</button></div>
+                    </EditForm>
+                </section>
+            }
+            else if (pedidoRegistrado is not null)
+            {
+                <section class="card" aria-labelledby="titulo-resultado" role="status">
+                    <div class="success">
+                        <span class="check" aria-hidden="true">✓</span>
+                        <div><h2 id="titulo-resultado">Pedido registrado</h2><p>Estos son los datos del pedido que acabas de registrar.</p></div>
+                    </div>
+                    <dl class="summary">
+                        <div><dt>Plato</dt><dd>@pedidoRegistrado.Plato</dd></div>
+                        <div><dt>Bebida</dt><dd>@pedidoRegistrado.Bebida</dd></div>
+                        <div><dt>Cantidad</dt><dd>@pedidoRegistrado.Cantidad</dd></div>
+                    </dl>
+                </section>
+            }
+        </main>
+
+        <aside class="side" aria-label="Pasos del pedido">
+            <h2>Así funciona</h2>
+            <div class="step @(etapa == Etapa.Captura ? "active" : "")"><span class="number">1</span><span>Capturar los datos</span></div>
+            <div class="step @(etapa == Etapa.Resultado ? "active" : "")"><span class="number">2</span><span>Ver el resultado</span></div>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private enum Etapa { Captura, Resultado }
+
+    private PedidoFormulario formulario = new();
+    private Pedido? pedidoRegistrado;
+    private Etapa etapa = Etapa.Captura;
+
+    private void ConfirmarPedido()
+    {
+        pedidoRegistrado = new Pedido(
+            formulario.Plato.Trim(),
+            formulario.Bebida,
+            formulario.Cantidad!.Value);
+        etapa = Etapa.Resultado;
+    }
+}
